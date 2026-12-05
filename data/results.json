@@ -9,6 +9,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "2",
    "intAwayScore": "2",
+   "intHomeScoreHT": "1",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -20,6 +22,8 @@
    "strAwayTeam": "Nottingham",
    "intHomeScore": "2",
    "intAwayScore": "2",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "1",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -31,6 +35,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "0",
    "intAwayScore": "2",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "2",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -42,6 +48,8 @@
    "strAwayTeam": "Atleti",
    "intHomeScore": "2",
    "intAwayScore": "1",
+   "intHomeScoreHT": "1",
+   "intAwayScoreHT": "1",
    "strLeague": "UEFA Champions League",
    "strStatus": "FT",
    "strVenue": ""
@@ -53,6 +61,8 @@
    "strAwayTeam": "Fulham",
    "intHomeScore": "0",
    "intAwayScore": "0",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -64,6 +74,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "0",
    "intAwayScore": "1",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -75,6 +87,8 @@
    "strAwayTeam": "Man City",
    "intHomeScore": "0",
    "intAwayScore": "3",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -86,6 +100,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "3",
    "intAwayScore": "6",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "3",
    "strLeague": "UEFA Champions League",
    "strStatus": "FT",
    "strVenue": ""
@@ -97,6 +113,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "1",
    "intAwayScore": "2",
+   "intHomeScoreHT": "1",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -108,6 +126,8 @@
    "strAwayTeam": "Villarreal",
    "intHomeScore": "4",
    "intAwayScore": "3",
+   "intHomeScoreHT": "2",
+   "intAwayScoreHT": "2",
    "strLeague": "UEFA Champions League",
    "strStatus": "FT",
    "strVenue": ""
@@ -119,6 +139,8 @@
    "strAwayTeam": "Brighton Hove",
    "intHomeScore": "2",
    "intAwayScore": "0",
+   "intHomeScoreHT": "2",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -130,6 +152,8 @@
    "strAwayTeam": "Arsenal",
    "intHomeScore": "0",
    "intAwayScore": "1",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "1",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -141,6 +165,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "3",
    "intAwayScore": "2",
+   "intHomeScoreHT": "1",
+   "intAwayScoreHT": "1",
    "strLeague": "UEFA Champions League",
    "strStatus": "FT",
    "strVenue": ""
@@ -152,6 +178,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "1",
    "intAwayScore": "3",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "1",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -163,6 +191,8 @@
    "strAwayTeam": "Man United",
    "intHomeScore": "4",
    "intAwayScore": "0",
+   "intHomeScoreHT": "2",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -174,6 +204,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "0",
    "intAwayScore": "3",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "1",
    "strLeague": "UEFA Champions League",
    "strStatus": "FT",
    "strVenue": ""
@@ -185,6 +217,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "1",
    "intAwayScore": "1",
+   "intHomeScoreHT": "1",
+   "intAwayScoreHT": "1",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -196,6 +230,8 @@
    "strAwayTeam": "Sunderland",
    "intHomeScore": "2",
    "intAwayScore": "1",
+   "intHomeScoreHT": "1",
+   "intAwayScoreHT": "1",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -207,6 +243,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": "3",
    "intAwayScore": "0",
+   "intHomeScoreHT": "1",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
    "strStatus": "FT",
    "strVenue": ""
@@ -218,6 +256,8 @@
    "strAwayTeam": "Porto",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "UEFA Champions League",
    "strStatus": "NS",
    "strVenue": ""
@@ -229,6 +269,8 @@
    "strAwayTeam": "Leeds United",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -240,6 +282,8 @@
    "strAwayTeam": "Tottenham",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -251,6 +295,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -262,6 +308,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -273,6 +321,8 @@
    "strAwayTeam": "Coventry City",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -284,6 +334,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -295,6 +347,8 @@
    "strAwayTeam": "Crystal Palace",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -306,6 +360,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "UEFA Champions League",
    "strStatus": "NS",
    "strVenue": ""
@@ -317,6 +373,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -328,6 +386,8 @@
    "strAwayTeam": "RC Lens",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "UEFA Champions League",
    "strStatus": "NS",
    "strVenue": ""
@@ -339,6 +399,8 @@
    "strAwayTeam": "Everton",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -350,6 +412,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -361,6 +425,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -372,6 +438,8 @@
    "strAwayTeam": "Hull City",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -383,6 +451,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -394,6 +464,8 @@
    "strAwayTeam": "Aston Villa",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -405,6 +477,8 @@
    "strAwayTeam": "Ipswich Town",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -416,6 +490,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -427,6 +503,8 @@
    "strAwayTeam": "Newcastle",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -438,6 +516,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -449,6 +529,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -460,6 +542,8 @@
    "strAwayTeam": "Chelsea",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -471,6 +555,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -482,6 +568,8 @@
    "strAwayTeam": "Brentford",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -493,6 +581,8 @@
    "strAwayTeam": "Liverpool",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
@@ -504,6 +594,8 @@
    "strAwayTeam": "Bournemouth",
    "intHomeScore": null,
    "intAwayScore": null,
+   "intHomeScoreHT": null,
+   "intAwayScoreHT": null,
    "strLeague": "Premier League",
    "strStatus": "NS",
    "strVenue": ""
