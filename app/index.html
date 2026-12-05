@@ -146,14 +146,14 @@
       try {
         const o = JSON.parse(localStorage.getItem(LIVE_KEY) || '{}');
         if (o && typeof o === 'object' && !Array.isArray(o)) {
-          return { results: o.results || {}, overrides: o.overrides || {}, extras: o.extras || {}, lastSync: Number(o.lastSync) || 0 };
+          return { results: o.results || {}, overrides: o.overrides || {}, extras: o.extras || {}, lastSync: Number(o.lastSync) || 0, seen: o.seen || {}, initialized: Boolean(o.initialized) };
         }
       } catch (e) {}
-      return { results: {}, overrides: {}, extras: {}, lastSync: 0 };
+      return { results: {}, overrides: {}, extras: {}, lastSync: 0, seen: {}, initialized: false };
     }
     function saveLive() {
       try {
-        localStorage.setItem(LIVE_KEY, JSON.stringify({ results: live.results, overrides: live.overrides, extras: live.extras, lastSync: live.lastSync }));
+        localStorage.setItem(LIVE_KEY, JSON.stringify({ results: live.results, overrides: live.overrides, extras: live.extras, lastSync: live.lastSync, seen: live.seen, initialized: live.initialized }));
       } catch (e) {}
     }
     const live = loadLive();
@@ -207,9 +207,10 @@
       let match = null, best = 99;
       baseFixtures().concat(Object.values(live.extras)).forEach((f) => {
         const d = Math.abs(dayDiff(f.date, k.date));
-        if (d === 0 || (d <= 2 && sameTeam(fxOpponent(f), opp))) {
-          if (d < best) { best = d; match = f; }
-        }
+        const same = sameTeam(fxOpponent(f), opp);
+        // same opponent within 2 days wins; a same-day fixture with a differently spelled name is the fallback
+        const score = same && d <= 2 ? d : (d === 0 ? 5 : 99);
+        if (score < best) { best = score; match = f; }
       });
       let key;
       if (match && match.isAuto) {
@@ -235,14 +236,203 @@
         (!st && kickoff && Date.now() - kickoff.getTime() > 3 * 3600 * 1000);
       const isLive = !finished && /^(1H|2H|HT|ET|BT|P|LIVE|In Progress)$/i.test(st);
       if (!finished && !isLive) return true;
+      const prev = live.results[key];
+      const hth = parseInt(e.intHomeScoreHT, 10), hta = parseInt(e.intAwayScoreHT, 10);
+      const ht = (!isNaN(hth) && !isNaN(hta)) ? { gf: lfcHome ? hth : hta, ga: lfcHome ? hta : hth } : (prev && prev.ht) || null;
       live.results[key] = {
-        date: k.date, opp: opp, gf: lfcHome ? hs : as, ga: lfcHome ? as : hs,
-        isHome: lfcHome, comp: shortComp(e.strLeague), live: isLive, at: Date.now()
+        date: k.date, time: k.time || '', opp: opp, gf: lfcHome ? hs : as, ga: lfcHome ? as : hs,
+        isHome: lfcHome, comp: shortComp(e.strLeague), venue: e.strVenue || (prev && prev.venue) || '',
+        ht: ht, live: isLive, at: Date.now()
       };
+      if (!isLive && (!prev || prev.live)) newlyFinished.push(key);
       return true;
     }
 
     function outcomeOf(r) { return r.gf > r.ga ? 'W' : (r.gf < r.ga ? 'L' : 'D'); }
+    const newlyFinished = [];
+    function scoreLine(r) {
+      return r.isHome === false
+        ? r.opp + ' ' + r.ga + '-' + r.gf + ' Liverpool'
+        : 'Liverpool ' + r.gf + '-' + r.ga + ' ' + r.opp;
+    }
+    // After a sync: announce the newest result that finished in the last 3 days and wasn't shown yet
+    function pickResultAlert() {
+      const finishedKeys = Object.keys(live.results).filter((k) => !live.results[k].live);
+      if (!live.initialized) {
+        finishedKeys.forEach((k) => { live.seen[k] = 1; });
+        live.initialized = true;
+        newlyFinished.length = 0;
+        return;
+      }
+      const today = todayStr();
+      const fresh = finishedKeys
+        .filter((k) => !live.seen[k] && dayDiff(today, live.results[k].date) <= 3)
+        .sort((a, b) => live.results[b].date.localeCompare(live.results[a].date));
+      finishedKeys.forEach((k) => { live.seen[k] = 1; });
+      newlyFinished.length = 0;
+      if (fresh.length) state.resultAlert = Object.assign({ key: fresh[0] }, live.results[fresh[0]]);
+    }
+
+    // ---- celebration effects ----
+    const WIN_LINES = [
+      (s) => '"이게 바로 리버풀이야! ' + s + ', 오늘 밤은 마음껏 즐겨!"',
+      (s) => '"캡틴으로서 자랑스럽다. ' + s + ' 승리, 콥 여러분 덕분이야. YNWA!"',
+      (s) => '"골문은 내가 지켰고, 나머진 너희가 해냈어. ' + s + ' 최고야!"',
+      (s) => '"완벽한 템포였지? ' + s + ', 이 기세 그대로 다음 경기 가자!"',
+      (s) => '"안필드가 흔들렸다! ' + s + ', 이 맛에 리버풀 팬 하는 거지!"'
+    ];
+    function playFanfare(kind) {
+      if (!state.alertsEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const notes = kind === 'W' ? [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5] : [392, 523.25];
+        const step = kind === 'W' ? 0.14 : 0.22;
+        notes.forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = kind === 'W' ? 'triangle' : 'sine';
+          const t = ctx.currentTime + i * step;
+          o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + (i === notes.length - 1 ? 0.6 : 0.2));
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + 0.65);
+        });
+      } catch (e) {}
+    }
+    let confettiRaf = null;
+    function stopConfetti() {
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+      confettiRaf = null;
+    }
+    function startConfetti() {
+      const cv = document.getElementById('win-confetti');
+      if (!cv || confettiRaf) return;
+      const ctx = cv.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const resize = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
+      resize();
+      const colors = ['#C8102E', '#F6EB61', '#FFFFFF', '#00B2A9', '#FFD200'];
+      const bits = Array.from({ length: 160 }, () => ({
+        x: Math.random() * cv.width, y: -Math.random() * cv.height, w: (6 + Math.random() * 8) * dpr, h: (10 + Math.random() * 10) * dpr,
+        vy: (2 + Math.random() * 3) * dpr, vx: (Math.random() - 0.5) * 2 * dpr, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+        c: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      const sparks = [];
+      let lastBurst = 0;
+      const burst = () => {
+        const cx = (0.15 + Math.random() * 0.7) * cv.width, cy = (0.12 + Math.random() * 0.35) * cv.height;
+        const c = colors[Math.floor(Math.random() * 3)];
+        for (let i = 0; i < 46; i++) {
+          const a = (Math.PI * 2 * i) / 46, sp = (2 + Math.random() * 3.5) * dpr;
+          sparks.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: c });
+        }
+      };
+      const tick = (t) => {
+        if (!document.getElementById('win-confetti')) { stopConfetti(); return; }
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        if (t - lastBurst > 700) { burst(); lastBurst = t; }
+        bits.forEach((b) => {
+          b.y += b.vy; b.x += b.vx; b.r += b.vr;
+          if (b.y > cv.height + 20) { b.y = -20; b.x = Math.random() * cv.width; }
+          ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.c;
+          ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); ctx.restore();
+        });
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx; s.y += s.vy; s.vy += 0.05 * dpr; s.life -= 0.015;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.globalAlpha = s.life; ctx.fillStyle = s.c;
+          ctx.beginPath(); ctx.arc(s.x, s.y, 2.6 * dpr, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        confettiRaf = requestAnimationFrame(tick);
+      };
+      confettiRaf = requestAnimationFrame(tick);
+    }
+
+    function renderResultAlert() {
+      const r = state.resultAlert;
+      if (!r) return '';
+      const oc = outcomeOf(r);
+      const fx = effectiveFixtures().filter((f) => f.date >= todayStr() && !(f.result && !f.result.live))
+        .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))[0];
+      const nextLine = fx ? ('다음 경기: ' + escHtml(fx.home) + ' vs ' + escHtml(fx.away) + ' (' + escHtml(fx.date) + (fx.time && fx.time !== 'TBD' ? ' ' + escHtml(fx.time) : '') + ')') : '';
+      const home = r.isHome === false ? r.opp : 'Liverpool';
+      const away = r.isHome === false ? 'Liverpool' : r.opp;
+      const hsc = r.isHome === false ? r.ga : r.gf;
+      const asc = r.isHome === false ? r.gf : r.ga;
+      const close = '<button data-action="close-result" class="mt-4 w-full rounded-xl py-2.5 text-sm font-bold ';
+
+      if (oc === 'L') {
+        return '<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6">' +
+          '<div class="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-2xl">' +
+            '<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">경기 종료 • ' + escHtml(r.comp) + '</p>' +
+            '<p class="mt-2 text-lg font-extrabold text-slate-900">' + escHtml(scoreLine(r)) + '</p>' +
+            (nextLine ? '<p class="mt-2 text-xs text-slate-500">' + nextLine + '</p>' : '') +
+            close + 'bg-slate-900 text-white">확인</button>' +
+          '</div></div>';
+      }
+
+      if (oc === 'D') {
+        const form = finishedResults().slice(0, 5).reverse().map((x) => {
+          const o = outcomeOf(x);
+          return '<span class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ' + (o === 'W' ? 'bg-emerald-500 text-white' : o === 'D' ? 'bg-amber-400 text-red-950' : 'bg-slate-800 text-white') + '">' + o + '</span>';
+        }).join('');
+        return '<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5">' +
+          '<div class="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl">' +
+            '<div class="bg-amber-400 px-5 py-3 text-center">' +
+              '<p class="text-[11px] font-extrabold uppercase tracking-wider text-red-900">무승부 • ' + escHtml(r.comp) + '</p>' +
+            '</div>' +
+            '<div class="p-5 text-center">' +
+              '<div class="flex items-center justify-center gap-3">' +
+                '<span class="flex-1 text-right text-sm font-bold text-slate-800">' + escHtml(home) + '</span>' +
+                '<span class="rounded-xl bg-slate-900 px-4 py-2 text-2xl font-extrabold text-white">' + hsc + ' - ' + asc + '</span>' +
+                '<span class="flex-1 text-left text-sm font-bold text-slate-800">' + escHtml(away) + '</span>' +
+              '</div>' +
+              (r.ht ? '<p class="mt-2 text-xs text-slate-500">전반 ' + (r.isHome === false ? r.ht.ga + ' - ' + r.ht.gf : r.ht.gf + ' - ' + r.ht.ga) + '</p>' : '') +
+              '<div class="mt-4 space-y-1.5 rounded-xl bg-slate-50 p-3 text-left text-xs text-slate-600">' +
+                '<p>📅 ' + escHtml(r.date) + (r.time ? ' ' + escHtml(r.time) + ' KST' : '') + '</p>' +
+                (r.venue ? '<p>📍 ' + escHtml(r.venue) + '</p>' : '') +
+                '<p>' + (r.isHome === false ? '✈️ 원정에서 승점 1점' : '🏟️ 홈에서 승점 1점') + '</p>' +
+                '<div class="flex items-center gap-1.5 pt-1"><span class="mr-1 font-semibold">최근 5경기</span>' + form + '</div>' +
+                (nextLine ? '<p class="pt-1 font-semibold text-red-700">' + nextLine + '</p>' : '') +
+              '</div>' +
+              close + 'bg-red-700 text-white">확인</button>' +
+            '</div>' +
+          '</div></div>';
+      }
+
+      const pIdx = Math.abs(String(r.key || r.date).split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % LFC_PLAYERS.length;
+      const p = LFC_PLAYERS[pIdx];
+      const line = WIN_LINES[pIdx % WIN_LINES.length](hsc + '-' + asc);
+      return '<div class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-b from-red-700 via-red-800 to-red-950 p-5">' +
+        '<canvas id="win-confetti" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>' +
+        '<div class="relative w-full max-w-sm text-center text-white">' +
+          '<p class="text-xs font-extrabold uppercase tracking-[0.3em] text-amber-300">' + escHtml(r.comp) + ' • Full Time</p>' +
+          '<p class="mt-2 text-6xl font-black tracking-tight text-white drop-shadow-lg">YNWA!</p>' +
+          '<p class="mt-1 text-xl font-extrabold text-amber-300">LIVERPOOL WIN 🏆</p>' +
+          '<div class="mx-auto mt-5 flex items-center justify-center gap-3 rounded-2xl bg-black/30 px-4 py-3 backdrop-blur-sm">' +
+            '<span class="flex-1 text-right text-sm font-bold">' + escHtml(home) + '</span>' +
+            '<span class="rounded-xl bg-white px-4 py-1.5 text-3xl font-black text-red-700">' + hsc + ' - ' + asc + '</span>' +
+            '<span class="flex-1 text-left text-sm font-bold">' + escHtml(away) + '</span>' +
+          '</div>' +
+          '<div class="mt-5 flex items-start gap-3 rounded-2xl bg-white p-3 text-left text-slate-800 shadow-xl">' +
+            '<img src="' + p.avatar + '" alt="' + escHtml(p.nameKo) + '" class="h-14 w-14 shrink-0 rounded-xl object-cover ring-2 ring-amber-400" />' +
+            '<div class="min-w-0">' +
+              '<p class="text-[11px] font-extrabold uppercase text-red-700">' + escHtml(p.nameKo) + ' #' + p.number + '</p>' +
+              '<p class="mt-0.5 text-sm font-medium">' + escHtml(line) + '</p>' +
+            '</div>' +
+          '</div>' +
+          (nextLine ? '<p class="mt-3 text-xs text-red-100">' + nextLine + '</p>' : '') +
+          '<div class="mt-4 flex gap-2">' +
+            '<button data-action="speak-line" data-line="' + escHtml(line) + '" class="flex-1 rounded-xl border border-white/40 bg-white/10 py-2.5 text-sm font-bold">🔊 축하 듣기</button>' +
+            '<button data-action="close-result" class="flex-1 rounded-xl bg-amber-400 py-2.5 text-sm font-extrabold text-red-950">You\'ll Never Walk Alone</button>' +
+          '</div>' +
+        '</div></div>';
+    }
     function finishedResults() {
       const byDate = {};
       const real = Object.values(live.results).filter((r) => r && !r.live);
@@ -329,9 +519,12 @@
       } catch (err) {}
       if (ok) live.lastSync = Date.now();
       liveStatus = ok ? 'ok' : 'fail';
+      const hadAlert = Boolean(state.resultAlert);
+      if (ok) pickResultAlert();
       saveLive();
+      if (!hadAlert && state.resultAlert) playFanfare(outcomeOf(state.resultAlert));
       syncing = false;
-      safeRender();
+      if (!hadAlert && state.resultAlert) render(); else safeRender();
     }
     function liveStatusText() {
       const t = live.lastSync ? new Date(live.lastSync) : null;
@@ -398,6 +591,7 @@
       editingId: null,
       formImportant: false,
       triggeredIds: new Set(),
+      resultAlert: null,
       reminderMin: loadReminderMin()
     };
 
@@ -832,6 +1026,11 @@
         '</form>' +
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>2026–27 시즌 일정 (' + allFixtures.length + '경기, KST) • 경기 후 결과가 자동으로 들어와요</span>' +
           '<button data-action="sync-now" class="rounded-lg border border-red-200 bg-white px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50">↻ ' + escHtml(liveStatusText()) + '</button></div>' +
+        '<div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">결과 알림 미리보기:' +
+          '<button data-action="preview-result" data-kind="W" class="rounded-md bg-emerald-500 px-2 py-0.5 font-bold text-white">승리 🎉</button>' +
+          '<button data-action="preview-result" data-kind="D" class="rounded-md bg-amber-400 px-2 py-0.5 font-bold text-red-950">무승부</button>' +
+          '<button data-action="preview-result" data-kind="L" class="rounded-md bg-slate-800 px-2 py-0.5 font-bold text-white">패배</button>' +
+        '</div>' +
         '<div id="fx-list" class="max-h-[460px] space-y-2.5 overflow-y-auto pr-1">' + allFixtures.map(renderFixtureCard).join('') + '</div>';
       }
 
@@ -894,7 +1093,9 @@
             '<span class="text-xs text-slate-400">' + activeCount + ' active • ' + completedCount + ' done</span>' +
           '</div>' +
           mainBodyHtml +
-        '</main>';
+        '</main>' +
+        renderResultAlert();
+      if (state.resultAlert && outcomeOf(state.resultAlert) === 'W') startConfetti(); else stopConfetti();
       const fxList = document.getElementById('fx-list');
       const firstUpcoming = fxList && fxList.querySelector('[data-upcoming="1"]');
       if (firstUpcoming) fxList.scrollTop = firstUpcoming.offsetTop - fxList.offsetTop - 8;
@@ -906,6 +1107,20 @@
       const action = btn.dataset.action;
       const id = btn.dataset.id ? Number(btn.dataset.id) : null;
 
+      if (action === 'close-result') {
+        state.resultAlert = null;
+        stopConfetti();
+        render();
+        return;
+      }
+      if (action === 'preview-result') {
+        const kind = btn.dataset.kind;
+        const sample = { W: { gf: 3, ga: 1 }, D: { gf: 1, ga: 1, ht: { gf: 0, ga: 1 } }, L: { gf: 0, ga: 2 } }[kind];
+        state.resultAlert = Object.assign({ key: 'preview-' + kind, date: todayStr(), time: '21:30', opp: 'Arsenal', isHome: true, comp: 'Premier League', venue: 'Anfield, Liverpool', ht: null }, sample);
+        render();
+        playFanfare(kind);
+        return;
+      }
       if (action === 'sync-now') {
         syncResults(true);
         return;

@@ -37,6 +37,7 @@ const events = (data.matches || [])
   .map((m) => {
     const finished = statusOf(m.status) === 'FT';
     const ft = (m.score && m.score.fullTime) || {};
+    const ht = (m.score && m.score.halfTime) || {};
     return {
       idEvent: 'fd-' + m.id,
       strTimestamp: m.utcDate,
@@ -44,6 +45,8 @@ const events = (data.matches || [])
       strAwayTeam: teamName(m.awayTeam),
       intHomeScore: finished && ft.home != null ? String(ft.home) : null,
       intAwayScore: finished && ft.away != null ? String(ft.away) : null,
+      intHomeScoreHT: finished && ht.home != null ? String(ht.home) : null,
+      intAwayScoreHT: finished && ht.away != null ? String(ht.away) : null,
       strLeague: (m.competition && m.competition.name) || '',
       strStatus: statusOf(m.status),
       strVenue: m.venue || ''

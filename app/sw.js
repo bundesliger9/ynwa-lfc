@@ -1,5 +1,5 @@
 // LFC Planner service worker: works offline, picks up new versions automatically
-const CACHE = 'lfc-planner-v5';
+const CACHE = 'lfc-planner-v6';
 const ASSETS = [
   './',
   './index.html',
