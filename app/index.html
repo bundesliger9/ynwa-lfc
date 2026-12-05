@@ -547,7 +547,7 @@
       try {
         await OneSignal.init({
           appId: ONESIGNAL_APP_ID,
-          serviceWorkerPath: 'sw.js',
+          serviceWorkerPath: 'OneSignalSDKWorker.js',
           serviceWorkerParam: { scope: '/' },
           notifyButton: { enable: false },
           promptOptions: { slidedown: { prompts: [] } }
@@ -1381,7 +1381,7 @@
   (function () {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./OneSignalSDKWorker.js', { scope: './' }).catch(function () {});
       });
     }
     var deferredPrompt = null;
