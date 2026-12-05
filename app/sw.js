@@ -1,5 +1,9 @@
 // LFC Planner service worker: works offline, picks up new versions automatically
-const CACHE = 'lfc-planner-v6';
+// Also handles phone notifications sent through OneSignal.
+try {
+  importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
+} catch (e) {}
+const CACHE = 'lfc-planner-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -52,6 +56,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   const url = new URL(req.url);
+  if (url.hostname.endsWith('onesignal.com')) return;
   if (url.origin === self.location.origin || req.url.startsWith(TAILWIND)) {
     event.respondWith((async () => {
       const cached = await caches.match(req);

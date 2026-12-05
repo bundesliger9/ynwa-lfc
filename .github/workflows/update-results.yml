@@ -2,8 +2,13 @@ name: Update LFC results
 
 on:
   schedule:
-    - cron: '17 */2 * * *'   # every 2 hours
+    - cron: '7,37 * * * *'    # every 30 minutes
   workflow_dispatch:          # "Run workflow" button for a manual update
+    inputs:
+      send_test:
+        description: 'Send a test notification to subscribed phones'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,14 +32,21 @@ jobs:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: node scripts/update-results.mjs
 
+      - name: Send phone notifications
+        env:
+          ONESIGNAL_APP_ID: 39ffb0c3-6c97-44e8-b624-ff526581b187
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          SEND_TEST: ${{ inputs.send_test }}
+        run: node scripts/notify.mjs
+
       - name: Save if changed
         run: |
-          if git diff --quiet -- data/results.json; then
+          if git diff --quiet -- data && [ -z "$(git ls-files --others --exclude-standard data)" ]; then
             echo "No changes to commit."
             exit 0
           fi
           git config user.name "lfc-results-bot"
           git config user.email "lfc-results-bot@users.noreply.github.com"
-          git add data/results.json
+          git add data
           git commit -m "Update results"
           git push

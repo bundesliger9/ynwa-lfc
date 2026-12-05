@@ -9,6 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -533,6 +534,83 @@
       if (liveStatus === 'offline') return '오프라인' + (hhmm ? ' • ' + hhmm + ' 기준' : '');
       if (liveStatus === 'fail') return '결과 업데이트 실패' + (hhmm ? ' • ' + hhmm + ' 기준' : '');
       return hhmm ? '결과 ' + hhmm + ' 업데이트' : '결과 자동 업데이트';
+    }
+
+
+    // ---- Phone notifications (OneSignal web push) ----
+    const ONESIGNAL_APP_ID = '39ffb0c3-6c97-44e8-b624-ff526581b187';
+    const pushState = { ready: false, supported: false, on: false, busy: false };
+    const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function (OneSignal) {
+      try {
+        await OneSignal.init({
+          appId: ONESIGNAL_APP_ID,
+          serviceWorkerPath: 'sw.js',
+          serviceWorkerParam: { scope: '/' },
+          notifyButton: { enable: false },
+          promptOptions: { slidedown: { prompts: [] } }
+        });
+        pushState.supported = OneSignal.Notifications.isPushSupported();
+        pushState.on = Boolean(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
+        pushState.ready = true;
+        OneSignal.User.PushSubscription.addEventListener('change', function (ev) {
+          pushState.on = Boolean(ev && ev.current && ev.current.optedIn);
+          safeRender();
+        });
+        safeRender();
+      } catch (e) {
+        pushState.ready = true;
+        pushState.supported = false;
+        safeRender();
+      }
+    });
+    async function enablePush() {
+      if (pushState.busy) return;
+      pushState.busy = true;
+      render();
+      try {
+        await new Promise((resolve) => window.OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            if (OneSignal.Notifications.permission) {
+              await OneSignal.User.PushSubscription.optIn();
+            } else {
+              await OneSignal.Notifications.requestPermission();
+              if (OneSignal.Notifications.permission) await OneSignal.User.PushSubscription.optIn();
+            }
+            pushState.on = Boolean(OneSignal.User.PushSubscription.optedIn);
+          } catch (e) {}
+          resolve();
+        }));
+      } finally {
+        pushState.busy = false;
+        if (pushState.on) showToast('휴대폰 알림이 켜졌어요. 경기 결과와 킥오프 알림이 와요 ⚽');
+        else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') showToast('알림이 차단돼 있어요. 휴대폰 설정에서 이 앱의 알림을 허용해 주세요.');
+        render();
+      }
+    }
+    async function disablePush() {
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        try { await OneSignal.User.PushSubscription.optOut(); } catch (e) {}
+        pushState.on = false;
+        showToast('휴대폰 알림을 껐어요');
+        render();
+      });
+    }
+    function renderPushBar() {
+      if (isIOSDevice && !isStandalone) {
+        return '<div class="rounded-2xl border border-amber-300/40 bg-black/30 px-4 py-2.5 text-xs text-amber-100">📲 아이폰은 이 페이지를 <b>공유 → 홈 화면에 추가</b>한 뒤, 홈 화면 아이콘으로 열어야 휴대폰 알림을 켤 수 있어요.</div>';
+      }
+      if (!pushState.ready) return '';
+      if (!pushState.supported) return '';
+      if (pushState.on) {
+        return '<div class="flex items-center justify-between gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-900/40 px-4 py-2.5 text-xs text-emerald-100">' +
+          '<span>🔔 휴대폰 알림 켜짐 • 경기 결과 & 킥오프 1시간 전</span>' +
+          '<button data-action="push-off" class="rounded-lg border border-white/20 px-2 py-1 text-[11px] text-white/80 hover:bg-white/10">끄기</button></div>';
+      }
+      return '<button data-action="push-on" ' + (pushState.busy ? 'disabled ' : '') + 'class="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-red-950 shadow-md hover:bg-amber-300 disabled:opacity-60">' +
+        (pushState.busy ? '설정 중…' : '🔔 휴대폰 알림 받기 (경기 결과 · 킥오프)') + '</button>';
     }
 
     function fmtDate(dt) {
@@ -1067,6 +1145,7 @@
             '</div>' +
           '</div>' +
         '</header>' +
+        renderPushBar() +
         '<div class="space-y-2 rounded-2xl border border-red-800/60 bg-red-950/70 px-4 py-3 text-white shadow-md">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
             '<span class="text-xs font-semibold text-red-100">📅 휴대폰 캘린더로 보내기 (알림 포함)</span>' +
@@ -1107,6 +1186,8 @@
       const action = btn.dataset.action;
       const id = btn.dataset.id ? Number(btn.dataset.id) : null;
 
+      if (action === 'push-on') { enablePush(); return; }
+      if (action === 'push-off') { disablePush(); return; }
       if (action === 'close-result') {
         state.resultAlert = null;
         stopConfetti();
