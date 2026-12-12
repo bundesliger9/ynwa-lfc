@@ -267,12 +267,12 @@
    "strTimestamp": "2026-12-12T15:00:00Z",
    "strHomeTeam": "Liverpool",
    "strAwayTeam": "Leeds United",
-   "intHomeScore": null,
-   "intAwayScore": null,
-   "intHomeScoreHT": null,
-   "intAwayScoreHT": null,
+   "intHomeScore": "0",
+   "intAwayScore": "0",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "0",
    "strLeague": "Premier League",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strVenue": ""
   },
   {
