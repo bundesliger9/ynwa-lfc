@@ -293,12 +293,12 @@
    "strTimestamp": "2026-12-26T17:30:00Z",
    "strHomeTeam": "Hull City",
    "strAwayTeam": "Liverpool",
-   "intHomeScore": null,
-   "intAwayScore": null,
-   "intHomeScoreHT": null,
-   "intAwayScoreHT": null,
+   "intHomeScore": "1",
+   "intAwayScore": "1",
+   "intHomeScoreHT": "0",
+   "intAwayScoreHT": "1",
    "strLeague": "Premier League",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strVenue": ""
   },
   {
