@@ -306,12 +306,12 @@
    "strTimestamp": "2026-12-30T20:15:00Z",
    "strHomeTeam": "Aston Villa",
    "strAwayTeam": "Liverpool",
-   "intHomeScore": null,
-   "intAwayScore": null,
-   "intHomeScoreHT": null,
-   "intAwayScoreHT": null,
+   "intHomeScore": "2",
+   "intAwayScore": "5",
+   "intHomeScoreHT": "2",
+   "intAwayScoreHT": "1",
    "strLeague": "Premier League",
-   "strStatus": "NS",
+   "strStatus": "FT",
    "strVenue": ""
   },
   {
